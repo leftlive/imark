@@ -96,6 +96,7 @@ final class LiveEditorView: NSView, DocumentEditor {
     private var theme = Settings.Palette.classic.face(dark: false)
     private var textScale = Settings.defaultTextScale
     private var width = Settings.Width.normal.rawValue
+    private var language = "en"
     private var frontMatter = Settings.showsFrontMatter
 
     override init(frame frameRect: NSRect) {
@@ -223,7 +224,7 @@ final class LiveEditorView: NSView, DocumentEditor {
 
     // MARK: - Appearance
 
-    /// Theme, text size and width, from the same settings the preview
+    /// Theme, text size, width and language, from the same settings the preview
     /// is given them from. Kept here as well as sent, because they travel with
     /// every `load`: a page rebuilt after a crash comes back in them rather than
     /// in the page's defaults.
@@ -231,6 +232,7 @@ final class LiveEditorView: NSView, DocumentEditor {
         theme = Settings.palette.face(dark: isDarkMode)
         textScale = Settings.textScale
         width = Settings.width.rawValue
+        language = Bundle.main.preferredLocalizations.first ?? "en"
         // The preview's own switch (View > Front Matter), so the card is as
         // hidden here as it is there.
         frontMatter = Settings.showsFrontMatter
@@ -238,6 +240,7 @@ final class LiveEditorView: NSView, DocumentEditor {
         call("window.imarkEditor.setTheme(theme)", ["theme": theme])
         call("window.imarkEditor.setTextScale(scale)", ["scale": textScale])
         call("window.imarkEditor.setWidth(width)", ["width": width])
+        call("window.imarkEditor.setLanguage(language)", ["language": language])
         call("window.imarkEditor.setFrontMatter(shown)", ["shown": frontMatter])
     }
 
@@ -275,6 +278,7 @@ final class LiveEditorView: NSView, DocumentEditor {
             "theme": theme,
             "textScale": textScale,
             "width": width,
+            "language": language,
             "path": documentPath,
             "frontMatter": frontMatter,
             "keepLine": keepingPlace,
@@ -420,7 +424,7 @@ extension LiveEditorView: WKNavigationDelegate {
         history = (false, false)
         queued.removeAll()
         webView.load(URLRequest(url: Self.page))
-        onNotice?("The editor restarted · your text is still here")
+        onNotice?(NSLocalizedString("The editor restarted · your text is still here", comment: ""))
         onEdit?()
     }
 }

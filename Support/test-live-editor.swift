@@ -1154,7 +1154,7 @@ enum LiveEditorTest {
         let text = markdown(bytes: LiveEditorView.largeFileThreshold + 4_096)
         let url = fixture(text, named: "large.md")
         let window = open(url)
-        let note = "Large file · editing as source"
+        let note = NSLocalizedString("Large file · editing as source", comment: "")
         window.toggleEditMode(nil)
         check("editing, in the source editor", window.editMode && !window.content.isLiveActive
                 && window.content.editor === window.content.sourceEditor && !window.content.sourceEditor.isHidden)

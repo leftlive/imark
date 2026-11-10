@@ -40,6 +40,7 @@ import {
 import { syntaxHighlighting, defaultHighlightStyle } from '@codemirror/language'
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown'
 import { SearchQuery } from '@codemirror/search'
+import { setLanguage } from '../i18n.js'
 import { inlineExtensions } from './inline.js'
 import { livePreview } from './live.js'
 import { restyle } from './blocks.js'
@@ -443,6 +444,7 @@ function load(args) {
     : null
   generation = args.generation
   seq = 0
+  setLanguage(args.language)
   setDocumentPath(args.path)
   setFrontMatter(args.frontMatter)
   setTheme(args.theme)
@@ -544,6 +546,7 @@ window.imarkEditor = {
   setFrontMatter,
   setTextScale,
   setWidth,
+  setLanguage,
 }
 if (hooksEnabled) window.imarkEditor.__spike = spike
 

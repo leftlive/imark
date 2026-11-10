@@ -108,6 +108,7 @@ printf 'APPL????' > "$APP/Contents/PkgInfo"
 if [ -d "$ROOT/Resources" ]; then
 	cp -R "$ROOT/Resources/." "$APP/Contents/Resources/"
 fi
+cp -R "$ROOT/Support/Localizations/." "$APP/Contents/Resources/"
 # The files the window is useless without, checked in the assembled bundle
 # rather than in the tree it was copied from. mermaid.js is its own file, loaded
 # before bundle.js, and without it no diagram is drawn.
@@ -179,6 +180,7 @@ if [ -d "$ROOT/Resources" ]; then
 	# mermaid.js stays: the reading page loads it before bundle.js.
 	rm -f "$APPEX/Contents/Resources/"editor.* "$APPEX/Contents/Resources/"editor-*
 fi
+cp -R "$ROOT/Support/Localizations/." "$APPEX/Contents/Resources/"
 
 # Every executable in the bundle, Sparkle's helpers included, checked before it
 # is signed: one thin binary is enough for the app to fail on the other Mac.
