@@ -593,8 +593,8 @@ let renderToken = 0
 // Kept so comments can be exported without asking Swift to hand the file back.
 let lastSource = ''
 
-async function render({ markdown, path, theme, language, preview, rail, frontMatter, commentingControls, scroll, anchor }) {
-  setLanguage(language)
+async function render({ markdown, path, theme, language, strings, preview, rail, frontMatter, commentingControls, scroll, anchor }) {
+  setLanguage(language, strings)
   plusButton?.setAttribute('aria-label', t('Comment on this block'))
   const token = ++renderToken
   lastSource = markdown ?? ''

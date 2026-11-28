@@ -386,23 +386,12 @@ the copyright notice.
 
 ### Interface languages
 
-The app and Quick Look preview support English and Simplified Chinese. They
-follow the preferred language in macOS. To choose a language just for Imark, use
-System Settings → General → Language & Region → Applications, add Imark, and
-choose English or Simplified Chinese. Quit and reopen Imark after changing it.
-Documents, comments, file names, and agent command formats keep their original
-content.
+Imark's menus, settings and page controls follow the preferred language in
+macOS, and fall back to English for anything not yet translated. To pick a
+language for Imark alone: System Settings → General → Language & Region →
+Applications, add Imark, choose the language, then quit and reopen Imark.
+Documents, comments, file names and agent command formats are never translated.
 
-Translations live in `Support/Localizations/{en,zh-Hans}.lproj/Localizable.strings`
-for native controls and `renderer/src/locales/zh-Hans.json` for the rendered page.
-Keep format placeholders unchanged. The build script copies the native resources
-into both the app and the Quick Look extension.
-
-For an Intel Mac build, run `IMARK_ARCH=x86_64 ./build.sh --no-install` after
-installing renderer dependencies with `(cd renderer && npm ci)`. The app is
-written to `dist/Imark.app`. To check the language resources and renderer:
-
-```bash
-python3 Support/test-localization-resources.py
-swift Support/test-localization.swift
-```
+Each language is one file, `Support/Localizations/<code>.json`, mapping the
+English text to its translation. See [Translations](CONTRIBUTING.md#translations)
+for adding or updating one.

@@ -42,12 +42,18 @@ precondition(englishBundle.localizedString(forKey: "File", value: nil, table: ni
 precondition(String(format: chineseBundle.localizedString(forKey: "%@ of %@", value: nil, table: nil), "2", "5") == "第 2 项，共 5 项")
 print("OK   nativeLanguageSelectionAndFormattedText")
 
+// The page gets its table from the app, as InterfaceLanguage sends it; here,
+// straight from the file the app's table is made from.
+let chinese = try! JSONSerialization.jsonObject(
+    with: Data(contentsOf: repo.appendingPathComponent("Support/Localizations/zh-Hans.json"))
+) as! [String: String]
+
 let SCRIPT = #"""
 window.webkit = { messageHandlers: { imark: { postMessage: () => {} } } }
 const markdown = '# 标题\n\n原文 stays unchanged.\n\n```js\nconst x = 1\n```\n\n<!-- imark quote="原文" at="2026-10-26T00:00Z"\n用户评论 stays unchanged.\n-->\n'
 const results = {}
 for (const preview of [false, true]) {
-  await window.imark.render({ markdown, path: '/tmp/test.md', language: 'zh-Hans', preview })
+  await window.imark.render({ markdown, path: '/tmp/test.md', language: 'zh-Hans', strings: chinese, preview })
   const root = document.getElementById('content')
   results[`chineseCopyInPreview${preview}`] = root.querySelector('.copy-btn')?.textContent === '复制'
   results[`chineseCommentActionInPreview${preview}`] = root.querySelector('.note-edit')?.title === '编辑此评论'
@@ -58,6 +64,12 @@ for (const preview of [false, true]) {
 await window.imark.render({ markdown, path: '/tmp/test.md', language: 'en', preview: false })
 results.englishCopy = document.querySelector('.copy-btn')?.textContent === 'Copy'
 results.englishCommentAction = document.querySelector('.note-edit')?.title === 'Edit this note'
+// English reads as it did before any translation: dates in the system's own
+// regional format, as toLocaleDateString(undefined) gives them.
+const englishDate = new Date('2026-10-26T00:00Z').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+results.englishDateIsTheSystemFormat = document.body.textContent.includes(englishDate)
+await window.imark.render({ markdown, path: '/tmp/test.md', language: 'zh-Hans', preview: false })
+results.languageWithoutATableFallsBackToEnglish = document.documentElement.lang === 'en' && document.querySelector('.copy-btn')?.textContent === 'Copy'
 await window.imark.render({ markdown, language: 'fr' })
 results.unsupportedLanguageFallsBackToEnglish = document.documentElement.lang === 'en' && document.querySelector('.copy-btn')?.textContent === 'Copy'
 return JSON.stringify(results)
@@ -83,7 +95,7 @@ final class Harness: NSObject, WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-            webView.callAsyncJavaScript(SCRIPT, in: nil, in: .page) { result in
+            webView.callAsyncJavaScript(SCRIPT, arguments: ["chinese": chinese], in: nil, in: .page) { result in
                 switch result {
                 case .failure(let error):
                     FileHandle.standardError.write(Data("js failed: \(error)\n".utf8))

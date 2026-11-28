@@ -1,4 +1,4 @@
-import { t, currentLanguage } from './i18n.js'
+import { t, formatLocale } from './i18n.js'
 
 // Comments live inside the document, as HTML comments:
 //
@@ -461,15 +461,16 @@ function cardActions(note) {
   const actions = document.createElement('footer')
   actions.className = 'note-actions'
 
-  for (const [command, label] of [
-    ['edit', 'Edit'],
-    ['delete', 'Delete'],
+  // Each phrase written out whole, so it is a key Support/localize.mjs can find.
+  for (const [command, title] of [
+    ['edit', t('Edit this note')],
+    ['delete', t('Delete this note')],
   ]) {
     const button = document.createElement('button')
     button.type = 'button'
     button.className = `note-action note-${command}`
-    button.title = t(`${label} this note`)
-    button.setAttribute('aria-label', t(`${label} this note`))
+    button.title = title
+    button.setAttribute('aria-label', title)
     button.innerHTML =
       `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor"` +
       ` stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">` +
@@ -499,7 +500,7 @@ function formatDate(raw) {
   if (!raw) return ''
   const date = new Date(raw)
   if (Number.isNaN(date.getTime())) return raw
-  return date.toLocaleDateString(currentLanguage(), { day: 'numeric', month: 'short', year: 'numeric' })
+  return date.toLocaleDateString(formatLocale(), { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 /* ------------------------------------------------------------- interaction */

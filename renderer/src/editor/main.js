@@ -444,7 +444,7 @@ function load(args) {
     : null
   generation = args.generation
   seq = 0
-  setLanguage(args.language)
+  setLanguage(args.language, args.strings)
   setDocumentPath(args.path)
   setFrontMatter(args.frontMatter)
   setTheme(args.theme)
